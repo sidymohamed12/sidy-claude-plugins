@@ -32,7 +32,7 @@ Si ce n'est pas déjà précisé :
 2. Bibliothèque d'icônes : Font Awesome ou Phosphor ?
 3. Palette / typographie du projet (aucune valeur par défaut).
 4. Type de projet pour le SEO (vitrine, e-commerce, app privée…).
-5. Formulaires : Reactive Forms (défaut historique) ou Signal Forms (stables en 22) ?
+5. Formulaires : Signal Forms par défaut sur un nouveau projet Angular 22 ; Reactive Forms seulement si le projet existant les utilise déjà.
 
 ## 0. Setup d'un nouveau projet (toujours)
 
@@ -62,8 +62,13 @@ Un élément reste dans sa feature ; partagé → `shared/` (UI) ou `core/` (sin
 ## 2. Composants & TypeScript
 
 - Standalone implicite (ne pas écrire `standalone: true`). `OnPush` et zoneless sont le défaut en 22 : ne pas écrire `changeDetection` ; `ChangeDetectionStrategy.Eager` (ancien `Default`) seulement pour un composant qui l'exige, avec un commentaire qui dit pourquoi.
-- Services singleton : `@Service()` (remplace `@Injectable({ providedIn: 'root' })`) ; `injectAsync()` pour charger un service lourd à la demande.
+- Services singleton : `@Service()` (remplace `@Injectable({ providedIn: 'root' })`) ; `injectAsync()` pour charger un service lourd à la demande. Un service = une responsabilité.
 - `inject()` uniquement. API signals : `input()`, `input.required()`, `output()`, `model()`, `viewChild()`.
+- TypeScript strict : `strict` activé, inférence quand le type est évident, jamais `any` (`unknown` quand le type est incertain).
+- Composants petits, une seule responsabilité. Template inline pour un petit composant ; pour un template ou un style externe, chemin relatif au fichier `.ts`.
+- `model()` pour une propriété à liaison bidirectionnelle `[(prop)]`, au lieu d'un couple `input()` + `output()`.
+- Jamais `@HostBinding` ni `@HostListener` : tout passe par l'objet `host` du décorateur `@Component` / `@Directive`.
+- Signaux : `update` ou `set`, jamais `mutate` ; transformations d'état pures et prévisibles ; état dérivé en `computed()`, état dérivé de plusieurs sources à garder synchronisé en `linkedSignal()`.
 - Champs privés natifs `#field`. Piège : `ReturnType<typeof this.#methode>` invalide → fonction module-level.
 - Pages (smart) injectent et orchestrent ; components (dumb) sans service métier.
 - État : `signal()`, `computed()`, `linkedSignal()`, `effect()` ; async : `httpResource()` pour une lecture (GET), `resource()` / `rxResource()` pour le reste, `chain()` pour enchaîner deux ressources dépendantes, sinon service + signals ; `toSignal()` pour RxJS. Pas de NgRx sauf besoin global réel.
@@ -107,15 +112,19 @@ Le code livré ne doit déclencher aucune alerte SonarQube / SonarLint :
 
 ## 5. Formulaires
 
-- Reactive Forms avec `NonNullableFormBuilder` (`.group()` directement).
+- **Nouveaux formulaires : Signal Forms** (`@angular/forms/signals`, stables en 22) : état en signaux, accès aux champs typé, validation par schéma.
+- Sans Signal Forms (projet existant qui utilise déjà Reactive Forms) : Reactive Forms avec `NonNullableFormBuilder` (`.group()` directement).
 - `FormArray` pour les listes dynamiques. Erreurs sous le champ, shake sur soumission invalide.
 - Jamais de template-driven.
-- Signal Forms (`@angular/forms/signals`) sont stables en 22 mais ne sont pas le défaut : sur un projet qui utilise Reactive Forms, rester dessus ; sur un nouveau projet, poser la question (voir « Questions à poser »). Ne jamais mélanger les deux dans un même formulaire.
+- Sur un projet qui utilise déjà Reactive Forms, rester dessus pour les formulaires existants. Ne jamais mélanger les deux approches dans un même formulaire.
 
 ## 6. Templates
 
-- `@if`, `@for (… ; track …)` + `@empty`, `@switch`, `@let`, `@defer`. Jamais `*ngIf` / `*ngFor`.
-- `[class.x]` / `[style.x]` plutôt que `ngClass` / `ngStyle`. `NgOptimizedImage` (`ngSrc`, `priority` sur l'image LCP).
+- `@if`, `@for (… ; track …)` + `@empty`, `@switch`, `@let`, `@defer`. Jamais `*ngIf` / `*ngFor` / `*ngSwitch`.
+- Templates simples, sans logique complexe. Observables : pipe `async`.
+- Jamais d'import de `CommonModule` : importer seulement les directives et pipes utilisés (`AsyncPipe`, `DatePipe`…).
+- Ne pas supposer que les globaux (`new Date()`…) existent dans un template : exposer la valeur depuis le composant.
+- `[class.x]` / `[style.x]` plutôt que `ngClass` / `ngStyle`. `NgOptimizedImage` (`ngSrc`, `priority` sur l'image LCP) pour toutes les images statiques ; il ne fonctionne pas avec une image base64 inline.
 - Pas de duplication en dur : contenu répété généré depuis des données TS. Textes UI en français.
 
 ## 7. Tailwind CSS v4 & thème
@@ -183,7 +192,7 @@ L'utilisateur ne doit pas être celui qui trouve les bugs de base. Quand l'envir
 - relecture des règles Sonar ci-dessus sur tout le code modifié ;
 - captures d'écran des écrans modifiés aux breakpoints clés (375, 768, 1440, 2560) en clair et en sombre, puis relecture critique ;
 - site public : liste de contrôle de `references/mise-en-ligne.md` passée avant la livraison (contenu mixte, aucune clé secrète dans le front, image de partage, liens, anti-spam) ;
-- accessibilité et performance contrôlées selon `references/accessibilite-performance.md` (navigation clavier, contraste, `prefers-reduced-motion`, poids du bundle initial) ;
+- accessibilité et performance contrôlées selon `references/accessibilite-performance.md` (navigation clavier, contraste, `prefers-reduced-motion`, poids du bundle initial) ; le résultat doit passer tous les contrôles AXE et respecter au minimum WCAG AA (gestion du focus, contraste des couleurs, attributs ARIA) ;
 - chaque état de données vérifié (§4) : chargement lent (throttling), réponse vide, erreur 500, réseau coupé (mode hors ligne), back arrêté / timeout ;
 - parcours principaux testés (Playwright) : navigation, formulaires, états d'erreur, hover ;
 - aucun appel à `localStorage` / `sessionStorage` dans le code (recherche globale) ;

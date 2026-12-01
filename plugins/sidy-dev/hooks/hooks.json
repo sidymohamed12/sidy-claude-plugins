@@ -1,5 +1,5 @@
 {
-  "description": "Garde-fou Git de sidy-dev : refuse push, merge, commit, rebase et reset sur main ou prod, les force-push et --no-verify.",
+  "description": "Garde-fou Git de sidy-dev : refuse push, merge, commit, rebase et reset sur main ou prod, les force-push, --no-verify et les lignes Co-Authored-By / Claude-Session dans un message de commit.",
   "hooks": {
     "PreToolUse": [
       {

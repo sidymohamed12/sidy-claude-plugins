@@ -32,7 +32,7 @@ Le controller appelle les ports `in` (`domain/port/in`) ou, au-delà de 4 dépen
 
 ## 2. L'interface `XxxController`
 
-Elle porte : `@Tag`, `@RequestMapping`, les annotations de mapping HTTP, `@Operation`, `@ApiResponses`, `@Parameter`, `@SecurityRequirement`, et les annotations des paramètres (`@RequestBody`, `@PathVariable`, `@RequestParam`, `@Valid`).
+Elle porte : `@Tag`, `@RequestMapping`, les annotations de mapping HTTP, `@Operation`, `@ApiResponse` (répété, sans conteneur `@ApiResponses`), `@Parameter`, `@SecurityRequirement`, et les annotations des paramètres (`@RequestBody`, `@PathVariable`, `@RequestParam`, `@Valid`).
 
 ```java
 @Tag(name = "Commandes", description = "Création, consultation et confirmation des commandes")
@@ -54,27 +54,25 @@ public interface OrderController {
             summary = "Créer une commande",
             description = "Crée une commande à l'état PENDING pour le client indiqué. "
                     + "La date de livraison doit être postérieure à aujourd'hui.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Commande créée",
-                    headers = @Header(name = HttpHeaders.LOCATION, description = "URL de la commande créée"),
-                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-                            schema = @Schema(implementation = OrderResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Requête invalide (champ manquant ou mal formé)",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetailDoc.class))),
-            @ApiResponse(responseCode = "401", description = "Non authentifié",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetailDoc.class))),
-            @ApiResponse(responseCode = "403", description = "Accès refusé",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetailDoc.class))),
-            @ApiResponse(responseCode = "422", description = "Règle métier violée (ex. produit indisponible)",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetailDoc.class))),
-            @ApiResponse(responseCode = "429", description = "Trop de requêtes",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetailDoc.class)))
-    })
+    @ApiResponse(responseCode = "201", description = "Commande créée",
+            headers = @Header(name = HttpHeaders.LOCATION, description = "URL de la commande créée"),
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = OrderResponse.class)))
+    @ApiResponse(responseCode = "400", description = "Requête invalide (champ manquant ou mal formé)",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
+    @ApiResponse(responseCode = "401", description = "Non authentifié",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
+    @ApiResponse(responseCode = "403", description = "Accès refusé",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
+    @ApiResponse(responseCode = "422", description = "Règle métier violée (ex. produit indisponible)",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
+    @ApiResponse(responseCode = "429", description = "Trop de requêtes",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<OrderResponse> create(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -86,15 +84,13 @@ public interface OrderController {
             @Valid @RequestBody CreateOrderRequest request);
 
     @Operation(summary = "Lister les commandes", description = "Retourne une page de commandes, triées par date décroissante.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Page de commandes",
-                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-                            schema = @Schema(implementation = OrderPageDoc.class))),
-            @ApiResponse(responseCode = "401", description = "Non authentifié",
-                    content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-                            schema = @Schema(implementation = ProblemDetailDoc.class)))
-            // dans le vrai code, 403 et 429 sont documentés de la même façon : aucune réponse possible n'est omise
-    })
+    @ApiResponse(responseCode = "200", description = "Page de commandes",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = OrderPageDoc.class)))
+    @ApiResponse(responseCode = "401", description = "Non authentifié",
+            content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                    schema = @Schema(implementation = ProblemDetailDoc.class)))
+    // dans le vrai code, 403 et 429 sont documentés de la même façon : aucune réponse possible n'est omise
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<PageResponse<OrderResponse>> list(
             @Parameter(description = "Numéro de page, à partir de 0", example = "0") @RequestParam(defaultValue = "0") int page,
@@ -288,7 +284,7 @@ Chaque endpoint documente les codes qu'il peut réellement renvoyer : 400 (valid
 ## 7. Checklist par endpoint
 
 - [ ] `@Operation` avec `summary` et `description`.
-- [ ] Succès **et** erreurs possibles dans `@ApiResponses`, avec le schéma de chaque réponse.
+- [ ] Succès **et** erreurs possibles dans des `@ApiResponse` répétés (jamais le conteneur `@ApiResponses`, S1710), avec le schéma de chaque réponse.
 - [ ] Corps de requête décrit (`@RequestBody` Swagger) avec un **exemple**.
 - [ ] Paramètres de chemin, de requête et d'en-tête décrits (`@Parameter`) avec exemples.
 - [ ] Chaque champ de chaque DTO documenté (`@Schema`).

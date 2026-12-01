@@ -147,6 +147,16 @@ Détails et exemples dans `references/clean-code.md`, à lire avant d'écrire ou
 - Pas de `System.out` ni `printStackTrace` (SLF4J) ; pas de `catch` vide ; `try-with-resources` ; pas de `@SuppressWarnings` ni `// NOSONAR` pour masquer un vrai problème.
 - Couverture du code neuf selon le Quality Gate (80 % par défaut sauf indication contraire).
 
+### Issues Sonar les plus fréquentes (à éviter dès l'écriture)
+
+- **Assertions de `Map`** : `assertThat(map).containsEntry(clé, valeur)`, jamais `assertThat(map.get(clé)).isEqualTo(valeur)`.
+- **`@ApiResponses`** (java:S1710) : ne pas envelopper. Répéter `@ApiResponse` directement sur la méthode (l'annotation est répétable).
+- **`java.time.Month`** : jamais d'entier pour un mois, dans le code comme dans les tests (`LocalDate.of(2026, Month.NOVEMBER, 5)`, idem `LocalDateTime.of`, `YearMonth.of`).
+- **Lambda d'`assertThrows` / `assertThatThrownBy`** (S5778) : une seule invocation pouvant lever une exception runtime ; préparer les arguments et les objets dans des variables avant la lambda.
+- **Mockito `eq(...)`** (S6068) : si tous les arguments sont des `eq(...)`, passer les valeurs directement. `eq` n'est utile que mélangé à un autre matcher (`any()`, `argThat(...)`).
+- **Import statique** : `assertThat`, `when`, `verify`, `any`, `eq`, `get`, `post`, `status`, `jsonPath` et les autres méthodes statiques de test s'importent en statique, jamais `Assertions.assertThat(...)` ni `Mockito.when(...)`.
+- **`throws Exception` inutile** : ne déclarer que les exceptions vérifiées que le corps peut réellement lever (le garder quand le corps appelle `mockMvc.perform(...)` ou une méthode qui le déclare). Détails et exemples : `references/sonar.md`, section 3.
+
 ## 5. Builder — pas de surcharges
 
 > Détail dans `references/builder-patterns.md`. Règle à retenir : jamais de constructeurs ni de méthodes surchargés pour des paramètres optionnels ; dès 4 paramètres ou plus, un Builder (écrit à la main dans le domaine, `@Builder` sur les entités d'infra). **À lire avant de créer un objet à plusieurs paramètres.**
@@ -169,7 +179,7 @@ Détails et exemples dans `references/clean-code.md`, à lire avant d'écrire ou
 - **Gestion d'erreurs en un seul endroit** : un unique `GlobalExceptionHandler` (`@RestControllerAdvice`, dans `shared/infrastructure/exception`) renvoie un `ProblemDetail` (RFC 9457) : code d'erreur, message, détails de champs, `requestId`, aucune stack trace. Exceptions métier = sous-classes des catégories `NotFound` / `Conflict` / `BusinessRule` / `Forbidden` de `shared/domain/exception` (404 / 409 / 422 / 403). Ni handler par feature, ni `try/catch` dans un controller (`references/api-docs.md`, section 6).
 - Pagination (`Pageable` avec champs de tri en liste blanche), tri et filtres explicites.
 - Contrat consommé par Angular : `camelCase`, enums en chaînes, dates en ISO-8601 UTC. Signaler tout changement de DTO, car les modèles Angular sont calqués dessus.
-- **Controller = interface `XxxController` + implémentation `XxxControllerImpl`** (dans `infrastructure/web/controller/` et `infrastructure/web/controller/implement/`). L'interface porte les mappings Spring MVC et **toute la documentation Swagger**, complète : `@Tag`, `@Operation` (summary + description), `@ApiResponses` (succès **et** erreurs 400 / 401 / 403 / 404 / 409 / 422 / 429 selon l'endpoint, avec schéma), corps de requête avec exemple, `@Parameter`, `@Schema` sur chaque champ de DTO. Rien n'est omis. L'implémentation n'a aucune annotation Swagger.
+- **Controller = interface `XxxController` + implémentation `XxxControllerImpl`** (dans `infrastructure/web/controller/` et `infrastructure/web/controller/implement/`). L'interface porte les mappings Spring MVC et **toute la documentation Swagger**, complète : `@Tag`, `@Operation` (summary + description), `@ApiResponse` répétés directement, sans conteneur `@ApiResponses` (S1710), pour le succès **et** les erreurs 400 / 401 / 403 / 404 / 409 / 422 / 429 selon l'endpoint, avec schéma, corps de requête avec exemple, `@Parameter`, `@Schema` sur chaque champ de DTO. Rien n'est omis. L'implémentation n'a aucune annotation Swagger.
 - **Records de documentation** dans `infrastructure/web/doc/` (pages, enveloppes de réponse, `ProblemDetailDoc`) : référencés par `@Schema(implementation = …)`, jamais utilisés à l'exécution.
 - OpenAPI via springdoc, visible en dev uniquement. Un test échoue si un endpoint n'est pas entièrement documenté. Exemples complets dans `references/api-docs.md`.
 - Chaque endpoint a ses requêtes dans `docs/http/`.
@@ -189,6 +199,19 @@ Détails et exemples dans `references/clean-code.md`, à lire avant d'écrire ou
 ## 10. Sécurité (résumé : lire `references/securite.md`)
 
 Spring Security stateless, routes publiques listées une à une, CSRF en défense en couches (refresh en cookie `HttpOnly`, jeton CSRF sur les requêtes portant le cookie, contrôle `Origin` / `Sec-Fetch-Site`), requêtes paramétrées, rate-limiting Bucket4j + Redis, JWT court avec révocation par Redis, mots de passe hashés (BCrypt ou équivalent), filtre anti-ouverture directe de `/api/**`, Swagger absent en prod, aucun secret ni donnée sensible dans le code, les logs ou les réponses d'erreur.
+
+**OWASP Top 10 : 2025.** Les dix catégories sont couvertes par le code et par chaque revue de sécurité ; le tableau « ce que le projet fait » est dans `references/securite.md`, section 10. Pages officielles (`https://top10.owasp.org/2025/<page>/`) :
+
+1. [A01:2025 - Broken Access Control](https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/)
+2. [A02:2025 - Security Misconfiguration](https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/)
+3. [A03:2025 - Software Supply Chain Failures](https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/)
+4. [A04:2025 - Cryptographic Failures](https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/)
+5. [A05:2025 - Injection](https://top10.owasp.org/2025/A05_2025-Injection/)
+6. [A06:2025 - Insecure Design](https://top10.owasp.org/2025/A06_2025-Insecure_Design/)
+7. [A07:2025 - Authentication Failures](https://top10.owasp.org/2025/A07_2025-Authentication_Failures/)
+8. [A08:2025 - Software or Data Integrity Failures](https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/)
+9. [A09:2025 - Security Logging and Alerting Failures](https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/)
+10. [A10:2025 - Mishandling of Exceptional Conditions](https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/)
 
 ## 11. Cache, tâches planifiées, logs et Docker (résumé : lire `references/infra.md`)
 

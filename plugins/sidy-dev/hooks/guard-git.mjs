@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Garde-fou Git (hook PreToolUse sur Bash). Lit l'événement JSON sur stdin.
 // Refuse (code 2, message sur stderr) les commandes qui modifient main ou prod, les force-push,
-// --no-verify et la fusion de PR. Ce n'est PAS une frontière de sécurité (une commande très indirecte
+// --no-verify, la fusion de PR et les lignes Co-Authored-By / Claude-Session dans un message de commit. Ce n'est PAS une frontière de sécurité (une commande très indirecte
 // peut passer) : la vraie protection est la règle de protection de branche GitHub (voir git-sidy).
 // Dérogation de Sidy : variable SIDY_GIT_ALLOW_PROTECTED=1 dans l'environnement de Claude Code,
 // posée par lui avant de lancer la session. Inutile dans la commande : elle y est refusée.
@@ -177,6 +177,17 @@ export function checkCommandLine(line, state) {
   return null;
 }
 
+// Lignes d'attribution à Claude : jamais dans un message de commit (git-sidy, §4). La dérogation
+// SIDY_GIT_ALLOW_PROTECTED ne les concerne pas. Un message lu dans un fichier (-F) n'est pas vérifié.
+const TRAILER_PATTERN = /\b(co-authored-by|claude-session)\s*:/i;
+
+export function checkCommitTrailers(command) {
+  if (!/\bgit\b/.test(command) || !/\bcommit\b/.test(command)) return null;
+  return TRAILER_PATTERN.test(command)
+    ? 'Les lignes « Co-Authored-By » et « Claude-Session » sont interdites dans un message de commit. Retire-les et garde seulement la ligne « Feature : ... ».'
+    : null;
+}
+
 export function currentBranch(cwd) {
   try {
     return execFileSync('git', ['-C', cwd, 'symbolic-ref', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -186,10 +197,13 @@ export function currentBranch(cwd) {
 }
 
 export function evaluate(event, { branch, allow = false } = {}) {
-  if (allow) return null;
   if (event?.tool_name && event.tool_name !== 'Bash') return null;
   const command = event?.tool_input?.command;
-  if (typeof command !== 'string' || !/\bgit\b|\bgh\b|\bbash\b|\bsh\b|\bzsh\b|SIDY_GIT_ALLOW_PROTECTED/.test(command)) return null;
+  if (typeof command !== 'string') return null;
+  const trailers = checkCommitTrailers(command);
+  if (trailers) return trailers;
+  if (allow) return null;
+  if (!/\bgit\b|\bgh\b|\bbash\b|\bsh\b|\bzsh\b|SIDY_GIT_ALLOW_PROTECTED/.test(command)) return null;
   return checkCommandLine(command, { branch: branch ?? currentBranch(event.cwd || process.cwd()) });
 }
 

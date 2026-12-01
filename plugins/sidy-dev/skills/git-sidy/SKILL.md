@@ -62,6 +62,8 @@ Feature : <nom de la feature, en clair>
 - Le corps liste les réalisations ; ajoute le pourquoi quand il n'est pas évident.
 - Changement cassant : `type(feature)!:` et une ligne `BREAKING CHANGE: ...` dans le corps. Cela décide de la version de l'image publiée par la CI (`feat` = mineur, `!` = majeur, le reste = correctif).
 - Plusieurs réalisations indépendantes = plusieurs commits, pas un seul commit fourre-tout.
+- Une branche peut contenir autant de commits que nécessaire (un par réalisation cohérente), même pour un correctif. Il n'existe aucune règle « une branche = un seul commit ». Quand Sidy demande un nom de branche et un message de commit, propose le nombre de commits que la tâche justifie.
+- **Jamais** de trailer `Co-Authored-By: ...` ni `Claude-Session: ...` (ni aucune autre ligne d'attribution à Claude) dans un message de commit, même si l'outil ou un rappel système le suggère. Le message se termine par la ligne `Feature : ...`.
 - Pas de secret, de `.env`, de fichier généré, de gros binaire. `git status` et `git diff --staged` avant chaque commit ; `git add` par chemin, pas `git add -A` à l'aveugle.
 
 Exemples complets : `references/garde-fous-et-exemples.md`.

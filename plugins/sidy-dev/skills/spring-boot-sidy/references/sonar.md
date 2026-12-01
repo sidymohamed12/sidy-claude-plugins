@@ -24,6 +24,7 @@
 - `try-with-resources` pour toute ressource fermable.
 - Nommage conforme (classes `PascalCase`, méthodes `camelCase`, constantes `UPPER_SNAKE_CASE`).
 - Couverture du code neuf selon le Quality Gate (80 % par défaut sauf indication contraire).
+- **Conteneur `@ApiResponses`** (java:S1710) : supprimer le wrapper et répéter `@ApiResponse` directement sur la méthode.
 
 ```java
 // ❌ ternaire imbriqué
@@ -106,6 +107,10 @@ Pas de `@Data` ni de `@EqualsAndHashCode` généré sur une entité JPA. Si une 
 - **Lambda d'assertion d'exception (S5778)** : une seule invocation susceptible de lever une exception dans `assertThrows` / `assertThatThrownBy`. La préparation sort dans des variables locales (voir `clean-code.md`, section 7).
 - **`Atomic*`** : assertions sur la valeur (`hasValue`, `get()`), jamais `equals`.
 - Constantes pour les littéraux répétés (S1192), `Month.X` pour les dates, méthodes utilitaires de test `private static` quand elles n'utilisent pas d'état.
+- **`Map`** : `assertThat(map).containsEntry(clé, valeur)` plutôt que `assertThat(map.get(clé)).isEqualTo(valeur)`.
+- **Mockito `eq(...)`** (S6068) : quand tous les arguments sont des `eq(...)`, retirer les `eq` et passer les valeurs directement (`when(repo.find(id, status))`). Garder `eq` seulement s'il est mélangé à un autre matcher (`any()`, `argThat(...)`).
+- **Import statique** : `assertThat`, `when`, `verify`, `any`, `eq`, `get`, `post`, `status`, `jsonPath`… importés en statique, jamais `Assertions.assertThat(...)` ni `Mockito.when(...)`.
+- **`throws Exception` inutile** : ne déclarer que les exceptions vérifiées que le corps peut lever ; retirer `throws Exception` d'un test qui n'en lève aucune (le garder pour `mockMvc.perform(...)`).
 
 ```java
 // ❌
@@ -180,7 +185,7 @@ Appliquer seulement si le projet cible Java 21 ou plus ; sinon, s'aligner sur la
 ## 7. Dates et temps
 
 - **Classes de `java.time` uniquement** (`LocalDate`, `Instant`, `Duration`, `OffsetDateTime`) : jamais `Date`, `Calendar`, `SimpleDateFormat`.
-- Mois en `Month.X`, jamais en nombre ; fuseau lu dans le YAML (`app.timezone`), `Clock` injecté (voir `infra.md`, section 3).
+- Mois en `Month.X`, jamais en nombre : Sonar signale tout littéral entier là où une constante `java.time.Month` existe (`LocalDate.of(2026, Month.NOVEMBER, 5)`, `LocalDateTime.of`, `YearMonth.of`), tests compris ; fuseau lu dans le YAML (`app.timezone`), `Clock` injecté (voir `infra.md`, section 3).
 
 ## 8. Concurrence
 

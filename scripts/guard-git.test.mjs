@@ -4,7 +4,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { evaluate, splitCommands, tokenize } from '../plugins/sidy-dev/hooks/guard-git.mjs';
+import { checkCommitTrailers, evaluate, splitCommands, tokenize } from '../plugins/sidy-dev/hooks/guard-git.mjs';
 
 const HOOK = resolve('plugins/sidy-dev/hooks/guard-git.mjs');
 const run = (command, branch = 'feat/x') => evaluate({ tool_name: 'Bash', tool_input: { command } }, { branch });
@@ -139,4 +139,18 @@ test('processus : code 2 + message sur main, code 0 sur une branche de tâche', 
 test('processus : entrée illisible ne bloque pas', () => {
   const r = spawnSync('node', [HOOK], { input: 'pas du json', encoding: 'utf8' });
   assert.equal(r.status, 0);
+});
+
+test('commit avec Co-Authored-By ou Claude-Session refusé, même avec la dérogation', () => {
+  blocked('git commit -m "feat(auth): x" -m "Co-Authored-By: Claude <noreply@anthropic.com>"');
+  blocked('git commit -m "feat(auth): x\n\nClaude-Session: https://claude.ai/code/session_1"');
+  blocked('git commit --trailer "Co-authored-by: Claude <noreply@anthropic.com>" -m x');
+  blocked('git commit -m "$(cat <<\'EOF\'\nfeat(auth): x\n\nCo-Authored-By: Claude\nEOF\n)"');
+  assert.ok(evaluate({ tool_name: 'Bash', tool_input: { command: 'git commit -m "x" -m "Co-Authored-By: Claude"' } }, { branch: 'feat/x', allow: true }));
+});
+
+test('commit normal ou texte sans commit accepté', () => {
+  allowed('git commit -m "feat(auth): ajouter la révocation\n\nFeature : authentification"');
+  allowed('echo "Co-Authored-By: exemple"');
+  assert.equal(checkCommitTrailers('git status'), null);
 });
