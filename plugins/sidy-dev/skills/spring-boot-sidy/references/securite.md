@@ -13,6 +13,7 @@
 7. Swagger / OpenAPI
 8. Données sensibles et logs
 9. CORS
+10. OWASP Top 10 : 2025
 
 ## 1. Spring Security — base
 
@@ -270,3 +271,20 @@ public class CorsConfig {
 - Si le front et l'API sont sous le **même domaine** (recommandation de la section 2), CORS n'est pas nécessaire en production ; on le garde pour le développement (`http://localhost:4200`).
 - Cohérence avec le reste : l'`OriginCheckFilter` (CSRF) et le `BrowserNavigationBlockFilter` utilisent la même liste d'origines ; le filtre CORS passe en premier dans la chaîne.
 - Tests (`MockMvc`) : preflight depuis une origine autorisée → `200` avec les en-têtes `Access-Control-*` ; origine non listée → `403` ; aucune origine `*` en configuration prod (test sur les propriétés).
+
+## 10. OWASP Top 10 : 2025
+
+À relire à chaque revue de sécurité : chaque catégorie est traitée par le code, pas seulement citée. Pages officielles : `https://top10.owasp.org/2025/<page>/` (liste dans `SKILL.md`, §10).
+
+| Catégorie | Ce que le projet fait |
+|---|---|
+| A01 Broken Access Control | refus par défaut, routes publiques listées une à une, contrôle de propriété dans le use case (pas d'IDOR), `@PreAuthorize` ou règle équivalente, CORS en liste blanche (section 9), tests `401` / `403` / `404` par rôle, liste blanche d'hôtes pour toute requête sortante construite depuis une entrée utilisateur |
+| A02 Security Misconfiguration | profils `dev` / `prod` / `test`, Swagger absent en prod (section 7), Actuator limité aux sondes, aucun détail technique dans les erreurs, Hikari explicite, utilisateur PostgreSQL en moindres privilèges, Docker non-root, parseurs XML sans entités externes |
+| A03 Software Supply Chain Failures | versions épinglées (BOM Boot, springdoc, Bucket4j, ShedLock…), Dependabot, analyse des dépendances en CI, images de base et actions GitHub épinglées, déploiement par digest, aucune dépendance ajoutée sans justification |
+| A04 Cryptographic Failures | mots de passe en BCrypt ou Argon2, TLS en prod, clés et secrets hors du code (variables d'environnement), `SecureRandom`, jamais MD5, SHA-1 ni ECB, données sensibles minimisées et non loggées |
+| A05 Injection | requêtes paramétrées (section 3), tris en liste blanche, jamais de concaténation, aucune entrée utilisateur dans SpEL, commande système ou chemin de fichier, validation Jakarta des DTO |
+| A06 Insecure Design | invariants dans le domaine, rate-limiting (section 4), limites métier, concurrence et idempotence (`concurrence-idempotence.md`), cas d'abus écrits en tests, décisions structurantes en ADR |
+| A07 Authentication Failures | JWT court avec révocation Redis (section 5), rotation du refresh token, rate-limit sur login et refresh, message d'échec identique pour compte inconnu et mauvais mot de passe, CSRF en défense en couches (section 2) |
+| A08 Software or Data Integrity Failures | algorithme JWT fixé côté serveur et signature toujours vérifiée, pas de typage polymorphe Jackson sur entrée non fiable, DTO en `record` (pas de mass assignment), checksums Flyway (`validate-on-migrate`), artefacts CI vérifiés avant déploiement |
+| A09 Security Logging and Alerting Failures | journaliser échecs de connexion, `403`, `429`, révocations et actions d'admin avec `requestId` (section 8), jamais de secret ni de donnée personnelle, neutraliser les retours à la ligne dans les valeurs loggées, métriques Actuator exploitables pour une alerte |
+| A10 Mishandling of Exceptional Conditions | `GlobalExceptionHandler` unique (`ProblemDetail`), refus en cas d'erreur d'autorisation (fail closed), jamais de `catch` vide, `try-with-resources`, timeouts explicites, rollback transactionnel, tests des chemins d'erreur |
