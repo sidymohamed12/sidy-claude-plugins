@@ -81,5 +81,5 @@ export const routes: Routes = [
 - Chaque feature expose `<feature>.routes.ts`, lui-même composé de `loadComponent`.
 - Aucun import statique d'une page depuis une autre feature (sinon elle quitte son chunk). Vérifier dans le résultat du build que chaque feature a son propre chunk lazy.
 - Préchargement : `withPreloading(PreloadAllModules)` ou stratégie personnalisée selon le projet ; `@defer` pour les blocs lourds dans une page.
-- `title` sur chaque route + `TitleStrategy` personnalisée (`« Page | Nom du site »`).
+- Site public : `data.seo` ou `resolve.seo` sur chaque route + `SeoStrategy` (`seo-deploiement.md` §8.2), qui remplace `title`. Back-office : `title` sur chaque route + `TitleStrategy` personnalisée (`« Page | Nom du site »`).
 - Guards fonctionnels sur les routes protégées (`canMatch` pour ne pas télécharger le chunk d'une zone interdite).

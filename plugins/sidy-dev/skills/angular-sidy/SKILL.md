@@ -1,6 +1,6 @@
 ---
 name: "angular-sidy"
-description: "Conventions Angular 22 de Sidy : architecture, signals, règles Sonar, états de données, Tailwind v4 @theme, responsive, vérification. Détails à la demande dans references/ : setup projet, HTTP et cookies, SEO et déploiement, pages légales, accessibilité et performance."
+description: "Conventions Angular 22 de Sidy : architecture, signals, règles Sonar, états de données, Tailwind v4 @theme, responsive, vérification. Visibilité des sites publics (toutes stacks) : SEO, AEO, GEO, SEO local, données structurées, robots IA, sitemap, agents IA, audit SEO. Détails à la demande dans references/ : setup projet, HTTP et cookies, visibilité, déploiement, pages légales, accessibilité et performance."
 ---
 
 # Angular 22 — façon Sidy
@@ -19,7 +19,8 @@ Le noyau ci-dessous suffit pour une feature courante. Ouvrir un fichier de `refe
 | une zone qui affiche des données distantes | `references/etats-donnees.md` |
 | un upload, un cookie, l'authentification, un thème mémorisé | `references/http-stockage.md` |
 | le footer, les pages légales, le bandeau de cookies | `references/pages-cookies.md` |
-| le SEO, un déploiement | `references/seo-deploiement.md` |
+| une page publique : contenu, SEO, AEO, GEO, local, données structurées, robots IA, audit | `references/visibilite.md` |
+| le code SEO Angular (balises, JSON-LD, prerender, sitemap), un déploiement | `references/seo-deploiement.md` |
 | la mise en ligne d'un site public (contenu mixte, clés, image de partage, liens, CGU, anti-spam, sitemap et robots) | `references/mise-en-ligne.md` |
 | l'accessibilité, la performance du bundle, les erreurs globales | `references/accessibilite-performance.md` |
 | une migration 21 → 22 demandée par Sidy | `references/migration-22.md` |
@@ -31,7 +32,7 @@ Si ce n'est pas déjà précisé :
 1. SSR : oui ou non ? (site public / vitrine → souvent oui ; back-office → souvent non). Ne jamais décider à la place de l'utilisateur.
 2. Bibliothèque d'icônes : Font Awesome ou Phosphor ?
 3. Palette / typographie du projet (aucune valeur par défaut).
-4. Type de projet pour le SEO (vitrine, e-commerce, app privée…).
+4. Type de projet pour la visibilité (vitrine, e-commerce, app privée…) ; si le site est public, questions de `references/visibilite.md` §2.
 5. Formulaires : Signal Forms par défaut sur un nouveau projet Angular 22 ; Reactive Forms seulement si le projet existant les utilise déjà.
 
 ## 0. Setup d'un nouveau projet (toujours)
@@ -54,7 +55,8 @@ src/
 │   ├── app.routes.ts  app.config.ts  (+ app.routes.server.ts, app.config.server.ts si SSR)
 ├── styles.css
 └── index.html      ← splash
-public/             ← favicon, robots.txt, sitemap.xml, og-image, manifest, _redirects, _headers
+public/             ← favicon, og-image, manifest, _headers, _redirects (SPA pure) ; robots.txt et sitemap.xml sont générés au build
+scripts/            ← generer-indexation, verifier-seo, pages-html (site public)
 ```
 
 Un élément reste dans sa feature ; partagé → `shared/` (UI) ou `core/` (singleton).
@@ -149,9 +151,14 @@ CSS-first, pas de `tailwind.config.js` ; `.postcssrc.json` avec `@tailwindcss/po
 - Dark mode via `dark:` uniquement ; choix du thème mémorisé en cookie. `@apply` avec parcimonie ; `@reference` dans le CSS d'un composant.
 - Animations CSS (`@keyframes` dans `@theme`) ; JS seulement si la logique l'impose.
 
-## 8. SEO (adapté au projet)
+## 8. Visibilité : SEO, AEO, GEO (sites publics)
 
-> Détail dans `references/seo-deploiement.md` : `SeoService`, JSON-LD, `robots.txt`, `sitemap.xml`, limites sans SSR. **À lire pour un projet public ou une page indexable.** Toujours : un seul `h1` par page, `alt` sur toutes les images, `noindex` global sur un back-office.
+> Stratégie, contenu, robots IA et contrôles dans `references/visibilite.md` (toutes stacks) ; code Angular dans `references/seo-deploiement.md`. **À lire avant de créer ou modifier une page publique.** À retenir sans les ouvrir :
+
+- contenu présent dans le HTML reçu (prerender ou SSR) ; un seul `h1`, `title` et `description` uniques, canonical, `alt` ; vraie 404 ;
+- sous un titre-question, la réponse en une à trois phrases, puis le détail ;
+- rien d'inventé (avis, chiffres, adresse), même dans le JSON-LD ; aucune promesse de classement ou de citation ;
+- robots de recherche des IA autorisés ; `noindex` global sur un back-office et en préproduction.
 
 ## 9. Pages obligatoires & cookies
 
@@ -191,7 +198,7 @@ L'utilisateur ne doit pas être celui qui trouve les bugs de base. Quand l'envir
 - build sans erreur (`ng build`), aucune erreur TypeScript ni warning de template ; chunks lazy présents pour chaque feature ;
 - relecture des règles Sonar ci-dessus sur tout le code modifié ;
 - captures d'écran des écrans modifiés aux breakpoints clés (375, 768, 1440, 2560) en clair et en sombre, puis relecture critique ;
-- site public : liste de contrôle de `references/mise-en-ligne.md` passée avant la livraison (contenu mixte, aucune clé secrète dans le front, image de partage, liens, anti-spam) ;
+- site public : `scripts/verifier-seo.mjs` à 0 erreur sur le build, et liste de contrôle de `references/mise-en-ligne.md` passée avant la livraison (contenu mixte, aucune clé secrète dans le front, image de partage, liens, anti-spam) ;
 - accessibilité et performance contrôlées selon `references/accessibilite-performance.md` (navigation clavier, contraste, `prefers-reduced-motion`, poids du bundle initial) ; le résultat doit passer tous les contrôles AXE et respecter au minimum WCAG AA (gestion du focus, contraste des couleurs, attributs ARIA) ;
 - chaque état de données vérifié (§4) : chargement lent (throttling), réponse vide, erreur 500, réseau coupé (mode hors ligne), back arrêté / timeout ;
 - parcours principaux testés (Playwright) : navigation, formulaires, états d'erreur, hover ;
@@ -202,7 +209,7 @@ L'utilisateur ne doit pas être celui qui trouve les bugs de base. Quand l'envir
 
 ## 14. Déploiement
 
-> Détail dans `references/seo-deploiement.md` : Netlify (`_redirects` SPA), SSR, en-têtes de cache et de sécurité, variables d'environnement de production. **À lire avant de configurer un déploiement.**
+> Détail dans `references/seo-deploiement.md` : SPA, site prerendu et SSR, 404, préproduction, en-têtes de cache et de sécurité, variables d'environnement de production. **À lire avant de configurer un déploiement.**
 
 ## 15. Livraison
 
