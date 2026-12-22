@@ -10,8 +10,8 @@
     {
       "name": "sidy-dev",
       "source": "./plugins/sidy-dev",
-      "description": "Conventions Spring Boot, Angular et design front de Sidy : 5 skills (spring-boot-sidy, angular-sidy, design-sidy, pentest-sidy, git-sidy) et 9 agents (architecte, backend-dev, reviewer, security-reviewer, security-fixer, designer, frontend-dev, pentest-actif, documentaliste). Le test d'intrusion part sur le lien et le oui de Sidy, sans mandat.",
-      "version": "1.17.0"
+      "description": "Conventions Spring Boot, Angular et design front de Sidy. Pentest + charge contrôlée (stress) en usage interne / défensif avant prod.",
+      "version": "1.19.0"
     },
     {
       "name": "sidy-office",

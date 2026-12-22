@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.19.0 — 2026-12-22
+
+- Cible **non limitée à localhost** : staging, preprod, IP interne, domaine custom — tout `http`/`https` via `--origine` (déjà le cas dans le code ; doc clarifiée).
+
+### `pentest-sidy` / `pentest-actif` — mode interne
+
+- **Barrière `--autorise oui` retirée** : `--origine` reste obligatoire (cible uniquement ce lien). `--autorise oui` est optionnel et seulement tracé.
+- **Volume de charge entièrement personnalisable** : `--concurrent`, `--duree`, `--total` (ou `CHARGE_CONCURRENT`, `CHARGE_DUREE`, `CHARGE_TOTAL`). Garde-fous absolus via `CHARGE_MAX_*` (défaut 500 / 600 s / 100 000).
+- **Outil externe k6** : `--outil k6` si k6 est installé dans le PATH ; sinon moteur natif.
+- Docs, skill, agent et tests alignés.
+
+
+## 1.18.0 — 2026-12-22
+
+### `pentest-sidy` / `pentest-actif`
+
+- **Charge contrôlée (stress)** : script `scripts/charge-controlee.mjs` pour mesurer RPS, latences (p50/p95/p99) et taux d'erreur sur une route de lecture.
+- Même barrière d'autorisation que le test d'intrusion : `--autorise oui` + `--origine` (lien donné par Sidy). Sans le oui, aucune requête.
+- Plafonds durs non contournables : concurrent ≤ 50, durée ≤ 60 s, total ≤ 500. Méthodes limitées à GET / HEAD / OPTIONS.
+- Référence `references/charge.md`, mise à jour de `references/autorisation.md`, section dédiée dans le skill et l'agent `pentest-actif`.
+- Livrables dans `pentest-work/charge/resume.md` et `resume.json`.
+
+
 Historique des mises à jour de `sidy-dev` et `sidy-office`, de la plus récente à la plus ancienne. Le guide d'installation et d'utilisation est dans le [README](README.md).
 
 > **Mise à jour (2026-12-22, `sidy-dev` v1.17.0)** — plus de mandat. `pentest-actif` part quand Sidy dit oui et donne le lien : `--origine <lien> --autorise oui`. Le chemin du lien est ignoré, seule l'origine est testée. `templates/mandat.md` est retiré.
