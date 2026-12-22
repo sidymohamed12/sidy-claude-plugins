@@ -19,3 +19,6 @@ Thumbs.db
 .env.*
 
 .git
+
+# Notes de montage personnelles (privées)
+notes-perso*.md

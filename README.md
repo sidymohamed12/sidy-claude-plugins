@@ -94,6 +94,27 @@ Un second plugin, optionnel, affiche un bureau en pixel art où Claude et chaque
 
 Relance Claude Code, puis ouvre http://localhost:4848 (ou tape `/sidy-office:bureau`). Il faut Node.js 20 ou plus récent. Pour retrouver les personnages et les rôles de l'équipe sidy-dev, copie `plugins/sidy-office/exemples/sidy-office.json` dans `~/.claude/`. Détails dans [plugins/sidy-office/README.md](plugins/sidy-office/README.md).
 
+## Préparer et monter les vidéos (plugin `sidy-video`)
+
+Un troisième plugin, optionnel, contient le skill `montage-video-sidy` : la méthode de la chaîne `sidymohamed_12` pour ses vidéos tech verticales, de l'idée à l'export. Il est séparé de `sidy-dev` pour ne pas se charger dans les projets de code.
+
+```
+/plugin install sidy-video@sidy
+```
+
+Relance Claude Code, puis demande par exemple :
+
+```
+Nouvelle vidéo : le rate limiting. Prépare tout le dossier.
+Monte la vidéo du dossier ~/Documents/video-rate-limiting.
+Recale le geste sur le mot « requête ».
+```
+
+- **Préparation** : script, textes, fiche de tournage `.html` à cocher, animations et transitions, liste des sons à donner, prompt de montage.
+- **Montage** : choix des essais, storyboards à valider, recalage sur la voix, rendu Remotion, contrôle de l'export.
+
+Il faut Python 3 pour la préparation ; Node.js 22.6 ou plus récent, ffmpeg, Google Chrome et faster-whisper pour le montage. Le détourage (`detoure.sh`) ne marche que sur Mac, avec les outils de développement Xcode.
+
 ## Mettre à jour
 
 Quand une nouvelle version est publiée :

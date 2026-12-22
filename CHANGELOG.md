@@ -1,5 +1,15 @@
 # Changelog
 
+## `sidy-video` 1.0.0 — 2026-12-22
+
+- **Nouveau plugin `sidy-video`** avec le skill `montage-video-sidy` : préparation et montage des vidéos tech verticales de la chaîne `sidymohamed_12`.
+- **Préparation** : `scripts/dossier.py` contrôle un `dossier.json` (durées, écarts entre gestes, part de face, transitions, sons) et en tire la fiche de tournage `.html`, les prises, les raccords et la liste des sons à donner.
+- **Montage** : base Remotion prête à copier, contrôle de `timeline.ts`, préparation des prises et des voix, détourage (Mac), transcription, mastering à −14 LUFS et vérification de l'export.
+- Transitions choisies vidéo par vidéo ; entrées et sorties filmées en option.
+- Test `scripts/montage-video.test.mjs`, lancé par la CI.
+- `sidy-dev` et `sidy-office` : inchangés.
+
+
 ## 1.19.0 — 2026-12-22
 
 - Cible **non limitée à localhost** : staging, preprod, IP interne, domaine custom — tout `http`/`https` via `--origine` (déjà le cas dans le code ; doc clarifiée).

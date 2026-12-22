@@ -1,0 +1,16 @@
+{
+  "name": "sidy-video",
+  "version": "1.0.0",
+  "description": "Le montage vidéo de Sidy : préparer (script, fiche de tournage .html, gestes, sons à donner) puis monter avec Remotion ses vidéos tech verticales TikTok et Instagram. Skill montage-video-sidy.",
+  "author": {
+    "name": "Sidy Mohamed SAIZONOU"
+  },
+  "keywords": [
+    "video",
+    "montage",
+    "remotion",
+    "motion-design",
+    "tiktok",
+    "instagram"
+  ]
+}

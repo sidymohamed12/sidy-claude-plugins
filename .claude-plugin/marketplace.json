@@ -4,7 +4,7 @@
     "name": "Sidy Mohamed SAIZONOU"
   },
   "metadata": {
-    "description": "Skills et agents de développement de Sidy (Spring Boot, Angular, design front), et le bureau pixel art pour les voir travailler"
+    "description": "Skills et agents de développement de Sidy (Spring Boot, Angular, design front), le bureau pixel art pour les voir travailler, et le montage de ses vidéos"
   },
   "plugins": [
     {
@@ -18,6 +18,12 @@
       "source": "./plugins/sidy-office",
       "description": "Le bureau des agents : une page web locale en pixel art qui montre Claude et tes agents en train de travailler, en direct. L'équipe est détectée automatiquement et se personnalise avec sidy-office.json.",
       "version": "1.14.0"
+    },
+    {
+      "name": "sidy-video",
+      "source": "./plugins/sidy-video",
+      "description": "Le montage vidéo de Sidy : préparer (script, fiche de tournage .html, gestes, sons à donner) puis monter avec Remotion ses vidéos tech verticales TikTok et Instagram. Skill montage-video-sidy.",
+      "version": "1.0.0"
     }
   ]
 }

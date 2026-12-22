@@ -1,0 +1,239 @@
+{
+ "sujet": "exemple_dns",
+ "partie": 1,
+ "version": 1,
+ "format": "concept",
+ "titre": "le DNS, partie 1",
+ "idee": "Tu donnes un nom, le DNS rend une adresse. (Exemple raccourci, inventé : remplace tout.)",
+ "cadre": [
+  "Vertical, 30 i/s, téléphone **fixe** à hauteur des yeux",
+  "Plan poitrine, **un quart de vide** au-dessus de la tête",
+  "Les deux mains visibles à hauteur de poitrine",
+  "Même tenue unie, lumière douce de face, fond à 1,5 m",
+  "Rien de confidentiel lisible derrière toi"
+ ],
+ "angles": {
+  "1 · hauteur des yeux": "toutes les prises",
+  "2 · contre-plongée (bonus)": "P1, pour affirmer"
+ },
+ "scenes": [
+  {
+   "id": "P1",
+   "type": "face",
+   "contenu": "l'accroche",
+   "duree": 9,
+   "angle": "hauteur des yeux",
+   "ton": "franc, énergique dès le premier mot, sourire.",
+   "texte": "Tu tapes un **nom**. Ton navigateur veut une **adresse**. Entre les deux, il y a le **DNS** : il traduit le nom d'un site en adresse IP.",
+   "gestes": [
+    {
+     "t": 0.8,
+     "mot": "nom",
+     "geste": "G1",
+     "anime": "le nom d'un site s'écrit sous ton doigt"
+    },
+    {
+     "t": 2.6,
+     "mot": "adresse",
+     "geste": "G2",
+     "anime": "une adresse IP naît dans tes mains"
+    }
+   ],
+   "eviter": [
+    "bouger la main avant « nom »",
+    "hésiter sur « Tu »"
+   ]
+  },
+  {
+   "id": "L1",
+   "type": "voix",
+   "contenu": "le répertoire du téléphone",
+   "duree": 14,
+   "ton": "tu racontes, simplement.",
+   "texte": "C'est le **répertoire** de ton téléphone. Tu cherches un prénom, pas un numéro. Le téléphone trouve le numéro et appelle. Le **DNS** fait pareil : tu donnes un nom, il rend une **adresse IP**."
+  },
+  {
+   "id": "P2",
+   "type": "face",
+   "contenu": "le résumé et la question",
+   "duree": 12,
+   "immobile": 2,
+   "ton": "complice, la question est une vraie question.",
+   "texte": "En résumé : le DNS traduit les noms en adresses. Sans lui, tu retiendrais des **chiffres**. Quel site ouvres-tu en premier le matin ? Dis-moi en **commentaire**.",
+   "gestes": [
+    {
+     "t": 4.6,
+     "mot": "chiffres",
+     "geste": "G2",
+     "anime": "une longue suite de chiffres s'étale sur tes mains"
+    },
+    {
+     "t": 9.0,
+     "mot": "commentaire",
+     "geste": "G3",
+     "anime": "une flèche ↓ part de ton doigt"
+    }
+   ]
+  },
+  {
+   "id": "FIN",
+   "type": "carte",
+   "contenu": "TON PREMIER SITE DU MATIN ? + pseudo",
+   "duree": 10
+  }
+ ],
+ "gestes": [
+  {
+   "id": "G1",
+   "nom": "l'index écrit dans l'air",
+   "comme": "tu tapais une lettre sur un clavier invisible.",
+   "depart": "main droite fermée, à hauteur de poitrine.",
+   "mouvement": [
+    "Déplie seulement l'index.",
+    "Tape une fois dans le vide, à côté de ton visage."
+   ],
+   "fin": "tu tiens 0,4 s, puis la main redescend.",
+   "erreurs": [
+    "pointer la caméra",
+    "le bras qui sort du cadre"
+   ],
+   "plus_simple": "lève juste l'index à côté du visage."
+  },
+  {
+   "id": "G2",
+   "nom": "porter un sac par en dessous",
+   "comme": "tu tenais un sac de riz par en dessous.",
+   "depart": "mains au neutre.",
+   "mouvement": [
+    "Monte les deux mains, paumes vers le haut.",
+    "Arrête-les à hauteur de poitrine, à 20 cm l'une de l'autre."
+   ],
+   "fin": "tu tiens 0,5 s sans bouger.",
+   "erreurs": [
+    "paumes vers le bas",
+    "mains trop hautes"
+   ],
+   "plus_simple": "une seule main, paume vers le haut."
+  },
+  {
+   "id": "G3",
+   "nom": "le doigt vers les commentaires",
+   "comme": "tu montrais quelque chose posé juste en bas de l'écran.",
+   "depart": "main droite devant la poitrine.",
+   "mouvement": "L'index pointe vers le bas, sourire en coin.",
+   "fin": "tu gardes le doigt jusqu'à la fin du mot.",
+   "erreurs": [
+    "pointer la caméra",
+    "bouger après le mot"
+   ],
+   "plus_simple": "regarde simplement vers le bas en souriant."
+  }
+ ],
+ "raccords": [
+  {
+   "scene": "P1",
+   "moment": "« nom »",
+   "type": "matchMorph",
+   "devient": "ton doigt devient le curseur qui écrit le nom",
+   "comprend": "on part d'un nom",
+   "sons": [
+    "sfx_click_doux.wav"
+   ]
+  },
+  {
+   "scene": "P1",
+   "moment": "« adresse »",
+   "type": "fillMorph",
+   "devient": "le nom se remplit de chiffres : une adresse IP",
+   "comprend": "la machine a besoin d'une adresse",
+   "sons": [
+    "sfx_remplissage.wav"
+   ]
+  },
+  {
+   "scene": "P1 → L1",
+   "moment": "« IP »",
+   "type": "dollyThrough",
+   "devient": "la caméra entre dans l'adresse : l'écran du téléphone",
+   "comprend": "on entre dans l'analogie",
+   "sons": [
+    "sfx_whoosh_long.wav"
+   ]
+  },
+  {
+   "scene": "L1",
+   "moment": "« trouve »",
+   "type": "rotate",
+   "devient": "la fiche du contact pivote et montre son numéro",
+   "comprend": "le nom mène au numéro",
+   "sons": [
+    "sfx_touche_telephone.wav"
+   ]
+  },
+  {
+   "scene": "L1 → P2",
+   "moment": "fin de L1",
+   "type": "dollyBack",
+   "devient": "le répertoire se range dans le HUD, tu réapparais",
+   "comprend": "retour au navigateur",
+   "sons": [
+    "sfx_whoosh_long.wav"
+   ]
+  },
+  {
+   "scene": "P2",
+   "moment": "« commentaire »",
+   "type": "persist",
+   "devient": "ton doigt devient la flèche ↓",
+   "comprend": "où répondre",
+   "sons": [
+    "sfx_click_doux.wav"
+   ]
+  },
+  {
+   "scene": "P2 → FIN",
+   "moment": "après 2 s immobile",
+   "type": "shrinkToMedallion",
+   "devient": "ta prise rétrécit en médaillon",
+   "comprend": "la question reste à l'écran",
+   "sons": [
+    "sfx_whoosh_long.wav"
+   ]
+  }
+ ],
+ "sons": [
+  {
+   "nom": "sfx_click_doux.wav",
+   "deja": true,
+   "sert": "geste discret, étiquette"
+  },
+  {
+   "nom": "sfx_remplissage.wav",
+   "deja": true,
+   "sert": "le nom se remplit de chiffres"
+  },
+  {
+   "nom": "sfx_whoosh_long.wav",
+   "deja": true,
+   "sert": "passage d'une scène à l'autre"
+  },
+  {
+   "nom": "sfx_touche_telephone.wav",
+   "deja": false,
+   "caractere": "une touche de téléphone, courte et douce",
+   "duree": "0,2 s",
+   "sert": "la fiche montre le numéro",
+   "recherche": [
+    "phone keypad tap",
+    "soft key press"
+   ]
+  }
+ ],
+ "prononciation": {
+  "DNS": "dé-enne-esse",
+  "IP": "i-pé"
+ },
+ "bonus": [
+  "P1 en contre-plongée : même texte, mêmes gestes, téléphone 30 cm sous le menton"
+ ]
+}
