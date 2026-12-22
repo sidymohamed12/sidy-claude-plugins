@@ -1,6 +1,6 @@
 # Mise en ligne d'un site public
 
-Références ajoutées au skill `angular-sidy`. À lire avant de livrer ou de déployer un site public (vitrine, e-commerce, plateforme avec comptes). Un back-office privé n'a besoin que des points sur le contenu mixte, les clés et les liens. Le SEO et le déploiement de base sont dans `seo-deploiement.md`, les pages légales et les cookies dans `pages-cookies.md`.
+Références ajoutées au skill `angular-sidy`. À lire avant de livrer ou de déployer un site public (vitrine, e-commerce, plateforme avec comptes). Un back-office privé n'a besoin que des points sur le contenu mixte, les clés et les liens. La visibilité (SEO, AEO, GEO) est dans `visibilite.md`, le code SEO et le déploiement dans `seo-deploiement.md`, les pages légales et les cookies dans `pages-cookies.md`.
 
 ## 1. HTTPS côté front
 
@@ -58,8 +58,9 @@ Le front ne protège pas à lui seul : le back refait toute vérification. Côt�
 
 ## 7. Sitemap, robots et indexation
 
-- `sitemap.xml` accessible et à jour, avec l'URL de production (tirée de l'environnement) ; `robots.txt` sans `Disallow` sur le site de production.
-- Aucun `noindex` sur les pages publiques de production. **Les environnements de recette et de préproduction restent en `noindex` et `Disallow: /`** ; contrôler que ce réglage ne passe pas en production.
+- `sitemap.xml` et `robots.txt` générés par `scripts/generer-indexation.mjs` avec l'URL de production ; robots de recherche et de citation IA autorisés, robots d'entraînement selon le choix du client (`visibilite.md` §5).
+- `scripts/verifier-seo.mjs` finit à 0 erreur ; une URL inconnue répond 404.
+- Aucun `noindex` sur les pages publiques de production. **Les environnements de recette et de préproduction restent en `noindex`** (idéalement avec mot de passe), sans `Disallow: /`, qui empêcherait les robots de lire le `noindex` ; contrôler que ce réglage ne passe pas en production.
 
 ## Contrôle avant la mise en ligne
 
