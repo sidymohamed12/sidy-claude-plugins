@@ -74,11 +74,37 @@ test('le changement de branche dans la même chaîne est suivi', () => {
   blocked('git checkout main; git merge dev', 'feat/x');
 });
 
-test('supprimer ou renommer main/prod refusé', () => {
+test('modifier ou renommer main/prod refusé', () => {
   blocked('git branch -D main');
   blocked('git branch -f prod abc');
-  allowed('git branch -d feat/fini');
+  blocked('git branch -m main ancien');
   blocked('git update-ref refs/heads/main abc');
+});
+
+test('supprimer une branche refusé, même fusionnée et même avec la dérogation', () => {
+  for (const c of ['git branch -d feat/fini', 'git branch -D feat/x', 'git branch --delete feat/x', 'git branch -dr origin/feat/x',
+    'git push origin --delete feat/x', 'git push -d origin feat/x', 'git push origin :feat/x', 'git push origin :refs/heads/feat/x',
+    'git -C /repo branch -D feat/x', 'git update-ref -d refs/heads/feat/x',
+    'git branch --merged | xargs git branch -d', 'bash -c "git branch -D feat/x"', 'git switch dev && git branch -d feat/x',
+    'git push --prune origin', 'git push --mirror', 'gh pr close 12 --delete-branch', 'gh pr close 12 -d', 'gh pr merge 12 --squash --delete-branch',
+    'gh api -X DELETE repos/o/r/git/refs/heads/feat/x', 'gh api --method=DELETE repos/o/r/git/refs/heads/feat/x',
+    'gh repo edit --delete-branch-on-merge']) {
+    blocked(c);
+    assert.ok(evaluate({ tool_name: 'Bash', tool_input: { command: c } }, { branch: 'feat/x', allow: true }), `dérogation : ${c}`);
+  }
+});
+
+test('commandes de branche sans suppression acceptées', () => {
+  for (const c of ['git branch', 'git branch --merged', 'git branch -vv', 'git branch feat/y', 'git branch -m feat/y',
+    'git push --dry-run origin feat/x', 'git push origin HEAD:feat/x', 'git push origin --delete refs/tags/essai',
+    'git commit -m "docs: ne pas faire git branch -D feat/x"', 'git fetch --prune', 'gh pr close 12',
+    'gh repo edit --delete-branch-on-merge=false']) allowed(c);
+});
+
+test('écrire, cocher et fermer une issue accepté', () => {
+  for (const c of ['gh issue create --title x --assignee sidymohamed12 --body-file issue.md', 'gh issue edit 12 --body-file issue.md',
+    'gh issue close 12 --reason completed --comment "Fait dans la PR #34."',
+    'gh api -X PATCH repos/o/r/issues/12 -F body=@issue.md']) allowed(c);
 });
 
 test('gh : fusion de PR et PR vers main/prod refusées', () => {

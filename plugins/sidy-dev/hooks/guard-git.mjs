@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Garde-fou Git (hook PreToolUse sur Bash). Lit l'événement JSON sur stdin.
 // Refuse (code 2, message sur stderr) les commandes qui modifient main ou prod, les force-push,
-// --no-verify, la fusion de PR et les lignes Co-Authored-By / Claude-Session dans un message de commit. Ce n'est PAS une frontière de sécurité (une commande très indirecte
+// --no-verify, la fusion de PR, la suppression de toute branche et les lignes Co-Authored-By / Claude-Session dans un message de commit. Ce n'est PAS une frontière de sécurité (une commande très indirecte
 // peut passer) : la vraie protection est la règle de protection de branche GitHub (voir git-sidy).
 // Dérogation de Sidy : variable SIDY_GIT_ALLOW_PROTECTED=1 dans l'environnement de Claude Code,
 // posée par lui avant de lancer la session. Inutile dans la commande : elle y est refusée.
@@ -78,10 +78,47 @@ function gitParts(words) {
   return { sub: words[i], args: words.slice(i + 1) };
 }
 
+const DELETE_REASON = 'Supprimer une branche est interdit, même fusionnée : les branches restent en place (git-sidy, §6).';
+const WRAPPERS = ['xargs', 'sudo', 'env', 'command', 'nohup', 'time'];
+const isDeleteFlag = (a) => a.length > 4 && '--delete'.startsWith(a); // git accepte les options abrégées
+
+// Suppression d'une branche, quelle qu'elle soit. S'applique même avec la dérogation de Sidy.
+function deletesBranch(words) {
+  const bin = words[0].split('/').pop();
+  if (WRAPPERS.includes(bin)) {
+    const i = words.findIndex((w) => ['git', 'gh'].includes(w.split('/').pop()));
+    return i > 0 && deletesBranch(words.slice(i));
+  }
+  if (bin === 'git') return gitDeletesBranch(gitParts(words));
+  if (bin === 'gh') return ghDeletesBranch(words);
+  return false;
+}
+
+function gitDeletesBranch({ sub, args }) {
+  if (sub === 'branch') return args.some((a) => isDeleteFlag(a) || /^-[a-zA-Z]*[dD][a-zA-Z]*$/.test(a));
+  if (sub === 'update-ref') return args.some((a) => a === '-d' || isDeleteFlag(a)) && args.some((a) => a.startsWith('refs/heads/'));
+  if (sub !== 'push') return false;
+  if (args.some((a) => ['--mirror', '--prune'].includes(a))) return true; // supprime les branches distantes absentes en local
+  const refs = args.filter((a) => !a.startsWith('-')).slice(1);
+  const isTag = (ref) => /^\+?:?refs\/tags\//.test(ref);
+  if (args.some((a) => isDeleteFlag(a) || /^-[fnquv46]*d[fnquv46]*$/.test(a))) return !refs.length || !refs.every(isTag);
+  return refs.some((r) => /^\+?:./.test(r) && !isTag(r));
+}
+
+function ghDeletesBranch(words) {
+  const [group, action] = words.slice(1).filter((w) => !w.startsWith('-'));
+  const on = (flag) => words.some((w) => w === flag || w === `${flag}=true`);
+  if (group === 'pr' && ['close', 'merge'].includes(action)) return on('--delete-branch') || on('-d');
+  if (group === 'repo' && action === 'edit') return on('--delete-branch-on-merge');
+  if (group !== 'api') return false;
+  const text = words.join(' ');
+  return /(-X|--method)[ =]?DELETE\b/i.test(text) && /\/git\/refs\/heads\//.test(text);
+}
+
 // Regarde une commande simple. state.branch = branche courante (suivie entre les commandes d'une chaîne).
 function checkSimple(words, state) {
   const { env, rest } = stripEnv(words);
-  if (env.some((e) => e.startsWith('SIDY_GIT_ALLOW_PROTECTED='))) {
+  if (!state.allow && env.some((e) => e.startsWith('SIDY_GIT_ALLOW_PROTECTED='))) {
     return 'SIDY_GIT_ALLOW_PROTECTED ne se pose pas dans une commande : seule la personne qui lance la session peut le définir.';
   }
   if (!rest.length) return null;
@@ -92,6 +129,8 @@ function checkSimple(words, state) {
     if (c !== -1 && rest[c + 1]) return checkCommandLine(rest[c + 1], state);
     return null;
   }
+  if (deletesBranch(rest)) return DELETE_REASON;
+  if (state.allow) return null;
   if (bin === 'gh') return checkGh(rest);
   if (bin !== 'git') return null;
 
@@ -109,12 +148,10 @@ function checkSimple(words, state) {
     }
     if (has('--mirror', '--all', '--prune')) return 'git push --mirror/--all/--prune est interdit : pousse seulement ta branche de tâche.';
     const refs = positional.slice(1); // le premier est le remote
-    const deleting = has('--delete', '-d');
     const target = refs.map(stripRef);
     if (target.some(isProtected) || refs.some((r) => /^:?(refs\/heads\/)?(main|prod)$/.test(r.replace(/^\+/, '')))) {
       return `Push vers ${PROTECTED.join(' ou ')} interdit : ouvre une PR vers dev ou preprod, Sidy fusionne.`;
     }
-    if (deleting && refs.some(isProtected)) return 'Suppression d\'une branche protégée interdite.';
     // « git push » ou « git push origin » sans branche : part de la branche courante.
     if (refs.length === 0 && isProtected(state.branch)) {
       return `Tu es sur ${state.branch} : push interdit. Crée une branche de tâche.`;
@@ -139,8 +176,8 @@ function checkSimple(words, state) {
   if (sub === 'reset' && isProtected(state.branch) && has('--hard', '--merge', '--keep')) {
     return `Tu es sur ${state.branch} : git reset interdit.`;
   }
-  if (sub === 'branch' && (has('-D', '-d', '-f', '--force', '--delete', '-m', '-M')) && positional.some(isProtected)) {
-    return 'Modifier ou supprimer une branche protégée est interdit.';
+  if (sub === 'branch' && (has('-f', '--force', '-m', '-M')) && positional.some(isProtected)) {
+    return 'Modifier ou renommer une branche protégée est interdit.';
   }
   if (sub === 'update-ref' && positional.some((p) => /^refs\/heads\/(main|prod)$/.test(p))) {
     return 'update-ref sur une branche protégée est interdit.';
@@ -202,9 +239,8 @@ export function evaluate(event, { branch, allow = false } = {}) {
   if (typeof command !== 'string') return null;
   const trailers = checkCommitTrailers(command);
   if (trailers) return trailers;
-  if (allow) return null;
   if (!/\bgit\b|\bgh\b|\bbash\b|\bsh\b|\bzsh\b|SIDY_GIT_ALLOW_PROTECTED/.test(command)) return null;
-  return checkCommandLine(command, { branch: branch ?? currentBranch(event.cwd || process.cwd()) });
+  return checkCommandLine(command, { branch: branch ?? currentBranch(event.cwd || process.cwd()), allow });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
