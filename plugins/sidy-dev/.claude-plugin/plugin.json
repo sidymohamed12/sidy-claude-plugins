@@ -1,6 +1,6 @@
 {
   "name": "sidy-dev",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "Conventions Spring Boot, Angular et design front de Sidy : 5 skills (spring-boot-sidy, angular-sidy, design-sidy, pentest-sidy, git-sidy) et 9 agents. Pentest + charge contrôlée (stress) en usage interne / défensif avant prod : --origine obligatoire, volume personnalisable, k6 optionnel.",
   "author": {
     "name": "Sidy Mohamed SAIZONOU"

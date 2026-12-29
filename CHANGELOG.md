@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.0 — 2026-12-29
+
+### `git-sidy`
+
+- **Une issue GitHub par tâche** (§8) : reprise si elle existe, sinon créée avec `templates/issue_template.md`, une case par réalisation, cochée dès que c'est commité et vérifié. La PR la relie (`Closes #n`) et elle est fermée après la fusion par Sidy.
+- Un problème trouvé hors de la tâche a sa propre issue. Rien de sensible dans une issue, et pas de faille de sécurité dans celles d'un dépôt public.
+- **Aucune branche supprimée**, locale ou distante, même fusionnée. Le hook `guard-git.mjs` le refuse, même avec la dérogation `SIDY_GIT_ALLOW_PROTECTED`.
+
 ## `sidy-video` 1.0.0 — 2026-12-22
 
 - **Nouveau plugin `sidy-video`** avec le skill `montage-video-sidy` : préparation et montage des vidéos tech verticales de la chaîne `sidymohamed_12`.

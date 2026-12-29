@@ -12,7 +12,7 @@ Plugin Claude Code qui applique les conventions de développement de Sidy (Sprin
 | Skill | `angular-sidy`      | Conventions Angular 22 : signals, zoneless, Tailwind v4, états de données, accessibilité, SEO              |
 | Skill | `design-sidy`       | Design front toutes stacks : concepts, maquette d'abord, motion GSAP / Three.js, images, polices, icônes  |
 | Skill | `pentest-sidy`      | Méthode de test de sécurité dynamique (DAST) + charge contrôlée (stress) d'une app Spring Boot qui tourne, sur cible autorisée |
-| Skill | `git-sidy`          | Workflow Git : branches `feat/` `fix/` `hot-fix/` `core/`, commits explicites, PR vers dev ou preprod, jamais de push sur main ou prod |
+| Skill | `git-sidy`          | Workflow Git : une issue par tâche, cochée au fur et à mesure, branches `feat/` `fix/` `hot-fix/` `core/`, commits explicites, PR vers dev ou preprod, jamais de push sur main ou prod, aucune branche supprimée |
 | Agent | `architecte`        | Conçoit avant le code et arbitre en cours de route : plan, ADR, choix technologiques, system design, flows |
 | Agent | `backend-dev`       | Code le back-end Spring Boot avec ses tests et lance le build                                             |
 | Agent | `reviewer`          | Relit le code façon Sonar (lecture seule)                                                                 |
